@@ -2,9 +2,9 @@
 
 - Demo https://r.tiye.me/Triadica/triadica-workflow/
 
-### Calcit 0.58.2 使用说明
+### Calcit 0.60.1 使用说明
 
-使用正式 Calcit 和 `@calcit/procs` 0.58.2、Space 0.0.59，重新安装依赖并生成 JS。场景和 HUD 保持，渲染器输入继续在入口解码。场景节点仍沿用 Space 的异构 Map 返回合同，类型改进见 [Space #100](https://github.com/Triadica/triadica-space/issues/100)。本轮尚未重新验收 WebGL 交互。
+使用正式 Calcit 和 `@calcit/procs` 0.60.1、Space 0.0.59，重新安装依赖并生成 JS。场景和 HUD 保持，渲染器输入继续在入口解码。场景节点仍沿用 Space 的异构 Map 返回合同，类型改进见 [Space #100](https://github.com/Triadica/triadica-space/issues/100)。本轮尚未重新验收 WebGL 交互。
 
 ### Calcit 0.46.0 使用说明
 
@@ -25,7 +25,7 @@
 
 相对于旧 Space 0.0.40，此升级继承 0.0.42 已发布的绘制帧边界：`paint-canvas!` 返回 Unit，将绘制安排到下一浏览器帧，同一帧前请求合并并读取最新状态，不再承诺调用栈内同步绘制完成。默认 glow 保留；模板本身不另外修改该语义。
 
-Use Node.js 24, Yarn 4.18.0 and Calcit 0.58.2. `calcit.cirru` is the source
+Use Node.js 24, Yarn 4.18.0 and Calcit 0.60.1. `calcit.cirru` is the source
 Snapshot and `deps.cirru` pins formal module releases.
 
 ```bash
