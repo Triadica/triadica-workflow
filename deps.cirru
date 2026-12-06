@@ -1,4 +1,4 @@
-{} (:calcit-version |0.60.1) (:version |0.0.1)
+{} (:calcit-version |0.61.0) (:version |0.0.1)
   :dependencies $ {}
     |Triadica/touch-control |0.0.51
     |Triadica/triadica-space |0.0.59
