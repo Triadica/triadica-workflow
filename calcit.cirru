@@ -10,26 +10,18 @@
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {}
-        'WaveOptionValue $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defunion WaveOptionValue Tag String
-            Map Tag $ List Number
-          :examples $ []
-          :schema $ quote UnionDef
         'comp-container $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn comp-container ()
             object $ wave-options
           :examples $ []
-          :schema $ quote $ Fn
-            -> $ Map Tag Dynamic
+          :schema $ quote $ Fn (-> triadica.global/SceneTree)
         'wave-options $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn wave-options ()
-            {} (:draw-mode :line-strip)
-              :vertex-shader $ inline-shader |wave.vert
-              :fragment-shader $ inline-shader |wave.frag
-              :attributes $ {} $ :idx (range 100000)
+            triadica.alias/ObjectSpec :draw-mode :line-strip :vertex-shader (inline-shader |wave.vert) :fragment-shader (inline-shader |wave.frag) :points None :indices None :attributes
+              Some $ {} $ :idx (range 100000)
+              , :packed-attrs None :get-uniforms None :hit-region None
           :examples $ []
-          :schema $ quote $ Fn
-            -> $ Map Tag WaveOptionValue
+          :schema $ quote $ Fn (-> triadica.alias/ObjectSpec)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.container
           :require
@@ -50,22 +42,12 @@
       :defs $ {}
         '*store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *store
-            SceneStore :states ({}) :v None
+            SceneStore :states (triadica.global/empty-state-tree) :v None
           :examples $ []
           :schema $ quote $ Ref SceneStore
-        'SceneOp $ %{} 'CodeEntry
-          :doc "|A direct state cursor or a tagged scene operation."
-          :code $ quote $ defunion SceneOp (List Tag) Tag
-          :examples $ []
-          :schema $ quote UnionDef
-        'SceneStateValue $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defunion SceneStateValue Bool Number String Tag (List SceneStateValue) (Map Tag SceneStateValue)
-          :examples $ []
-          :schema $ quote UnionDef
         'SceneStore $ %{} 'CodeEntry
           :doc "|The template stores a Triadica state tree and an optional cube position."
-          :code $ quote $ defstruct SceneStore
-            :states $ Map Tag SceneStateValue
+          :code $ quote $ defstruct SceneStore (:states triadica.global/StateTree)
             :v $ Option Number
           :examples $ []
           :schema $ quote StructDef
@@ -80,25 +62,19 @@
             when dev? $ js/console.log |Dispatch: op data
             let
                 store @*store
-              match (try-decode-map-as op SceneOp)
-                (:ok operation)
-                  match operation
-                    (List cursor)
-                      reset! *store $ decode-map-as
-                        update-states (&struct:to-map store) ([] cursor data)
-                        , SceneStore
-                    (Tag tag)
-                      if (= tag :cube-right)
-                        match (:v store)
-                          (:some value)
-                            reset! *store $ assoc store :v $ Some (inc value)
-                          (:none) (raise "|cube-right expects numeric :v")
-                        js/console.warn "|unknown op" op
-                (:err _)
-                  if (list? op) (raise "|State cursor requires Tag keys") (js/console.warn "|unknown op" op)
+              match op
+                (:state cursor)
+                  reset! *store $ assoc store :states $ update-states (:states store) cursor data
+                (:action tag)
+                  if (= tag :cube-right)
+                    match (:v store)
+                      (:some value)
+                        reset! *store $ assoc store :v $ Some (inc value)
+                      (:none) (raise "|cube-right expects numeric :v")
+                    js/console.warn "|unknown op" op
             , &unit
           :examples $ []
-          :schema $ quote $ Fn Operation Payload (-> Unit) (:generics Operation Payload) (:features :js-ffi :state) (:open :decode)
+          :schema $ quote $ Fn triadica.global/DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
             if dev? $ calcit.js/load-console-formatter!
@@ -127,8 +103,12 @@
                 calcit.js/set! js/window.onresize $ fn (event) (reset-canvas-size! canvas) (render-app!)
                 setup-mouse-events! canvas
                 render-app!
-                hud! |ok~ |OK
-              hud! |error build-errors
+                let
+                    show-ok! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
+                  show-ok! |ok~ |OK
+              let
+                  show-err! $ js-cast hud! $ Fn String JsObject (-> Unit) (:features :io :js-ffi)
+                show-err! |error build-errors
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
@@ -138,7 +118,7 @@
             paint-canvas!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn (-> Unit) (:features :io :state)
+          :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.main
           :require (|./calcit.build-errors :default build-errors) (|bottom-tip :default hud!)
