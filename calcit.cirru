@@ -64,12 +64,16 @@
                 store @*store
               match op
                 (:state cursor)
-                  reset! *store $ assoc store :states $ update-states (:states store) cursor data
+                  do
+                    reset! *store $ assoc store :states $ update-states (:states store) cursor data
+                    render-app!
                 (:action tag)
                   if (= tag :cube-right)
                     match (:v store)
                       (:some value)
-                        reset! *store $ assoc store :v $ Some (inc value)
+                        do
+                          reset! *store $ assoc store :v $ Some (inc value)
+                          render-app!
                       (:none) (raise "|cube-right expects numeric :v")
                     js/console.warn "|unknown op" op
             , &unit
@@ -88,7 +92,6 @@
             render-app!
             render-control!
             start-control-loop! 10 on-control-event
-            add-watch! *store :change $ fn (v _p) (render-app!)
             calcit.js/set! js/window.onresize $ fn (event) (reset-canvas-size! canvas) (render-app!)
             setup-mouse-events! canvas
             , &unit
@@ -97,9 +100,7 @@
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
-              do (remove-watch! *store :change)
-                add-watch! *store :change $ fn (v _p) (render-app!)
-                replace-control-loop! 10 on-control-event
+              do (replace-control-loop! 10 on-control-event)
                 calcit.js/set! js/window.onresize $ fn (event) (reset-canvas-size! canvas) (render-app!)
                 setup-mouse-events! canvas
                 render-app!

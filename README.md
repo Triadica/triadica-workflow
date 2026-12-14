@@ -2,6 +2,10 @@
 
 - Demo https://r.tiye.me/Triadica/triadica-workflow/
 
+### Calcit 0.63.0 使用说明
+
+使用 Calcit 和 `@calcit/procs` 0.63.0、Space 0.0.65、Touch Control 0.0.61、Respo 0.20.16、Quaternion 0.2.43 及 JS FFI 0.2.47，重新安装依赖并生成 JS。移除已退役的 `add-watch!` / `remove-watch!`，改为在 `app.main/dispatch!` 更新 `*store` 后显式调用 `render-app!`。
+
 ### Calcit 0.62.0 使用说明
 
 使用 Calcit 和 `@calcit/procs` 0.62.0、Space 0.0.63、Touch Control 0.0.58、Respo 0.20.13、Quaternion 0.2.40 及 JS FFI 0.2.44，重新安装依赖并生成 JS。场景对象改用 `triadica.alias/ObjectSpec` 并返回 `triadica.global/SceneTree`，状态树改用 `triadica.global/StateTree` 与 `triadica.global/DispatchOp`。本轮尚未重新验收 WebGL 交互。
@@ -29,7 +33,7 @@
 
 相对于旧 Space 0.0.40，此升级继承 0.0.42 已发布的绘制帧边界：`paint-canvas!` 返回 Unit，将绘制安排到下一浏览器帧，同一帧前请求合并并读取最新状态，不再承诺调用栈内同步绘制完成。默认 glow 保留；模板本身不另外修改该语义。
 
-Use Node.js 24, Yarn 4.18.0 and Calcit 0.62.0. `calcit.cirru` is the source
+Use Node.js 24, Yarn 4.18.0 and Calcit 0.63.0. `calcit.cirru` is the source
 Snapshot and `deps.cirru` pins formal module releases.
 
 ```bash
